@@ -6,8 +6,10 @@
 set -eu
 cd "$(dirname "$0")"
 
+# Engine: Podman when it works (4.7+ plus docker-compose), otherwise Docker (Debian 12 / Ubuntu 22.04 ship a Podman
+# that is too old). Same containers and memory either way; on Linux neither one uses a VM.
+ENGINE=
 if command -v podman >/dev/null 2>&1; then
-  ENGINE=podman
   if [ "$(uname -s)" = Linux ]; then
     # Linux (also Ubuntu inside WSL on Windows): Podman runs natively, no VM. docker-compose talks to Podman's
     # API socket; healthchecks need systemd (rootless Podman runs them as systemd timers).
@@ -26,19 +28,29 @@ if command -v podman >/dev/null 2>&1; then
     podman machine ssh 'sudo sh -c "test -f /var/swapfile || { fallocate -l 2G /var/swapfile && chmod 600 /var/swapfile && mkswap /var/swapfile; } >/dev/null; swapon --show | grep -q /var/swapfile || swapon /var/swapfile; grep -qs /var/swapfile /etc/fstab || echo \"/var/swapfile none swap defaults 0 0\" >> /etc/fstab"' >/dev/null 2>&1 || true
   fi
   export PODMAN_COMPOSE_WARNING_LOGS=false
-  COMPOSE="podman compose"
   # `podman compose` exists since Podman 4.7 and needs docker-compose (or podman-compose) installed.
-  $COMPOSE version >/dev/null 2>&1 || {
-    echo "Falta docker-compose para Podman (o Podman es anterior a 4.7)." >&2
-    echo "  macOS: brew install docker-compose | Ubuntu: sudo apt install docker-compose-v2 | Debian: sudo apt install docker-compose | Fedora: sudo dnf install docker-compose" >&2
-    exit 1
-  }
-elif command -v docker >/dev/null 2>&1; then
+  if podman compose version >/dev/null 2>&1; then ENGINE=podman; COMPOSE="podman compose"; fi
+fi
+# `docker compose version` also fails for podman-docker's fake `docker`, so this only picks a real Docker.
+if [ -z "$ENGINE" ] && command -v docker >/dev/null 2>&1 && docker compose version >/dev/null 2>&1; then
   ENGINE=docker
   COMPOSE="docker compose"
-else
-  echo "Instale Podman primero. Vea INSTALAR.md (macOS: brew install podman docker-compose;" >&2
-  echo "  Ubuntu/WSL: sudo apt install podman docker-compose-v2; Debian: sudo apt install podman docker-compose; Fedora: sudo dnf install podman docker-compose)" >&2
+  docker info >/dev/null 2>&1 || {
+    echo "Docker está instalado pero no responde (¿servicio detenido o su usuario no está en el grupo docker?)." >&2
+    echo "  Linux: sudo systemctl enable --now docker && sudo usermod -aG docker \$USER  (luego cierre sesión y vuelva a entrar)" >&2
+    echo "  macOS / Windows: abra Docker Desktop" >&2
+    exit 1
+  }
+fi
+if [ -z "$ENGINE" ]; then
+  if command -v podman >/dev/null 2>&1; then
+    echo "Su Podman ($(podman --version 2>/dev/null | awk '{print $NF}')) no sirve: falta docker-compose o es anterior a 4.7." >&2
+    echo "  macOS: brew install docker-compose | Ubuntu 24.04+: sudo apt install docker-compose-v2 | Debian 13+: sudo apt install docker-compose | Fedora: sudo dnf install docker-compose" >&2
+    echo "  Debian 12 / Ubuntu 22.04: use Docker en su lugar (INSTALAR.md → Debian 12 y Ubuntu 22.04)." >&2
+  else
+    echo "Instale Podman (o Docker). Vea INSTALAR.md (macOS: brew install podman docker-compose;" >&2
+    echo "  Ubuntu/WSL: sudo apt install podman docker-compose-v2; Debian: sudo apt install podman docker-compose; Fedora: sudo dnf install podman docker-compose)" >&2
+  fi
   exit 1
 fi
 

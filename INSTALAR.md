@@ -10,7 +10,7 @@ Toma unos 20–30 minutos la primera vez. Solo hay que copiar y pegar.
 - Una computadora con **8 GB de memoria** o más e Internet:
   - **Mac** (chip Apple M1–M4 o Intel), o
   - **Windows 10 (22H2) u 11** con procesador **Intel o AMD**, o
-  - **Linux**: Ubuntu 24.04 o más reciente (también Debian 13 o Fedora 40+), procesador Intel o AMD.
+  - **Linux**: Ubuntu 22.04 o más reciente, Debian 12 o más reciente, o Fedora 40+, procesador Intel o AMD.
 - La carpeta **openfactux** (se la entrega su proveedor como archivo ZIP; descomprímala con doble clic o
   "Extraer todo").
 
@@ -150,6 +150,24 @@ Fedora:
 sudo dnf install -y podman docker-compose
 ```
 
+<a id="debian-12-y-ubuntu-2204"></a>
+Debian 12 o Ubuntu 22.04: su Podman es demasiado antiguo, use **Docker** (consume la misma memoria). Si ya tiene
+Docker instalado, salte este paso. Pegue todo el bloque:
+
+```sh
+sudo apt update && sudo apt install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+. /etc/os-release
+sudo curl -fsSL "https://download.docker.com/linux/$ID/gpg" -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" | sudo tee /etc/apt/sources.list.d/docker.list
+sudo apt update && sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo usermod -aG docker $USER
+```
+
+Luego **cierre sesión y vuelva a entrar** (o reinicie) para que su usuario pueda usar Docker. No hace falta
+desinstalar Podman: `openfactux.sh` usa Docker automáticamente cuando Podman no sirve.
+
 ### Paso 3 · Instalar openfactux
 
 1. Escriba `cd ` (con un espacio al final), **arrastre la carpeta openfactux** a la Terminal y presione **Enter**.
@@ -252,9 +270,9 @@ computadora, esa dirección debe ser accesible para ellos (por ejemplo, el domin
 | La página se ve sin colores (texto plano) | Use **Chrome** o **Edge**. En Safari: Ajustes → Privacidad → Gestionar datos de sitios web → elimine "localhost" y recargue con Cmd + Shift + R |
 | "This site can't be reached" / no carga | openfactux está apagado: `sh openfactux.sh` (en Windows, primero abra Ubuntu y `cd ~/openfactux`) |
 | `command not found: brew` o `podman` | Repita el Paso 2 de su sistema |
-| "Falta docker-compose para Podman" | Repita el Paso 2 de su sistema |
+| "Su Podman (…) no sirve" | Repita el Paso 2 de su sistema. En Debian 12 o Ubuntu 22.04 instale Docker ([Linux → Debian 12 o Ubuntu 22.04](#debian-12-y-ubuntu-2204)) |
 | `Unable to locate package docker-compose-v2` | Su sistema es Debian: use `sudo apt install -y podman docker-compose` |
-| Debian 12 o Ubuntu 22.04: "Podman es anterior a 4.7" | Esas versiones son muy antiguas para openfactux: actualice a Debian 13 o Ubuntu 24.04 |
+| "Docker está instalado pero no responde" | `sudo systemctl enable --now docker && sudo usermod -aG docker $USER`, luego cierre sesión y vuelva a entrar |
 | Windows: "no se pudo activar podman.socket" | En Ubuntu pegue `printf '[boot]\nsystemd=true\n' \| sudo tee /etc/wsl.conf`, luego en PowerShell `wsl --shutdown`, abra Ubuntu de nuevo y repita |
 | Windows: `$'\r': command not found` | La carpeta pasó por un programa que cambió el formato. Pida a su proveedor el ZIP otra vez y cópielo de nuevo (Paso 3) |
 | "El backend no arrancó" | `sh openfactux.sh detener`, luego `sh openfactux.sh`. Si sigue, envíe a su proveedor lo que muestra `sh openfactux.sh logs` (Ctrl + C para salir) |
