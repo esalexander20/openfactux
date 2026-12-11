@@ -1,0 +1,86 @@
+{
+  "tipo": "03",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": null,
+    "receptor": {
+      "nit": "06142011951044",
+      "nrc": "1500044",
+      "nombre": "DISTRIBUIDORA EL SOL, S.A. DE C.V.",
+      "codActividad": "46900",
+      "descActividad": "Venta al por mayor de otros productos",
+      "nombreComercial": "El Sol",
+      "direccion": {
+        "departamento": "06",
+        "municipio": "23",
+        "distrito": "14",
+        "complemento": "Calle Arce #1020"
+      },
+      "telefono": "22334455",
+      "correo": "compras@elsol.demo.sv"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 1,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Servicio profesional de diseño",
+        "precioUni": 2500,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 2500,
+        "tributos": [
+          "20"
+        ],
+        "psv": 0,
+        "noGravado": 0
+      }
+    ],
+    "apendice": null,
+    "resumen": {
+      "totalNoSuj": 0,
+      "totalExenta": 0,
+      "totalGravada": 2500,
+      "subTotalVentas": 2500,
+      "descuNoSuj": 0,
+      "descuExenta": 0,
+      "descuGravada": 0,
+      "porcentajeDescuento": 0,
+      "totalDescu": 0,
+      "subTotal": 2500,
+      "ivaRete": 25,
+      "montoTotalOperacion": 2825,
+      "totalNoGravado": 0,
+      "totalPagar": 2800,
+      "totalLetras": "DOS MIL OCHOCIENTOS 00/100 DOLARES",
+      "saldoFavor": 0,
+      "condicionOperacion": 1,
+      "pagos": [
+        {
+          "codigo": "05",
+          "montoPago": 2800,
+          "referencia": "2510130307",
+          "plazo": null,
+          "periodo": null
+        }
+      ],
+      "numPagoElectronico": null,
+      "observaciones": "Periodo 01/12/2026 al 31/12/2026",
+      "tributos": [
+        {
+          "codigo": "20",
+          "descripcion": "Impuesto al Valor Agregado 13%",
+          "valor": 325
+        }
+      ],
+      "ivaPerci": 0
+    }
+  }
+}

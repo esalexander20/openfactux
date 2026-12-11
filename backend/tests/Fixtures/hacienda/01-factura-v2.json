@@ -1,0 +1,126 @@
+{
+    "identificacion": {
+        "version": 2,
+        "ambiente": "00",
+        "tipoDte": "01",
+        "numeroControl": "DTE-01-M001P001-000000000000002",
+        "codigoGeneracion": "22290C62-BB78-4711-8390-52956E09723C",
+        "tipoModelo": 1,
+        "tipoOperacion": 1,
+        "tipoContingencia": null,
+        "motivoContin": null,
+        "fecEmi": "2026-12-03",
+        "horEmi": "17:56:40",
+        "tipoMoneda": "USD"
+    },
+    "documentoRelacionado": null,
+    "emisor": {
+        "nit": "06142803901121",
+        "nrc": "1234567",
+        "nombre": "EMISOR DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "01112",
+        "descActividad": "Cultivo de legumbres",
+        "nombreComercial": "EMPRESA DE PRUEBA",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE PRUEBA #1"
+        },
+        "telefono": "22222222",
+        "correo": "empresa@example.com",
+        "codEstable": null,
+        "codPuntoVenta": null
+    },
+    "receptor": {
+        "tipoDocumento": "13",
+        "numDocumento": "000000000",
+        "nrc": null,
+        "nombre": "PERSONA DE EJEMPLO",
+        "codActividad": "10005",
+        "descActividad": "Servicios personales",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "COLONIA DE EJEMPLO, CASA 1, SAN SALVADOR"
+        },
+        "telefono": "70000000",
+        "correo": "persona@example.com"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+        {
+            "numItem": 1,
+            "tipoItem": 1,
+            "numeroDocumento": null,
+            "cantidad": 2,
+            "codigo": "LIM1",
+            "codTributo": null,
+            "uniMedida": 59,
+            "descripcion": "LIMA TRIANGULAR",
+            "precioUni": 2,
+            "montoDescu": 0,
+            "ventaNoSuj": 0,
+            "ventaExenta": 0,
+            "ventaGravada": 4,
+            "tributos": null,
+            "psv": 0,
+            "noGravado": 0,
+            "ivaItem": 0.46
+        },
+        {
+            "numItem": 2,
+            "tipoItem": 2,
+            "numeroDocumento": null,
+            "cantidad": 1,
+            "codigo": "SERV1",
+            "codTributo": null,
+            "uniMedida": 99,
+            "descripcion": "SERVICIO DE INSTALACION",
+            "precioUni": 10,
+            "montoDescu": 0,
+            "ventaNoSuj": 0,
+            "ventaExenta": 0,
+            "ventaGravada": 10,
+            "tributos": null,
+            "psv": 0,
+            "noGravado": 0,
+            "ivaItem": 1.15
+        }
+    ],
+    "resumen": {
+        "totalNoSuj": 0,
+        "totalExenta": 0,
+        "totalGravada": 14,
+        "subTotalVentas": 14,
+        "descuNoSuj": 0,
+        "descuExenta": 0,
+        "descuGravada": 0,
+        "porcentajeDescuento": 0,
+        "totalDescu": 0,
+        "tributos": null,
+        "subTotal": 14,
+        "ivaRete": 0,
+        "montoTotalOperacion": 14,
+        "totalNoGravado": 0,
+        "totalPagar": 14,
+        "totalLetras": "CATORCE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA 00/100",
+        "totalIva": 1.61,
+        "saldoFavor": 0,
+        "condicionOperacion": 1,
+        "pagos": [
+            {
+                "codigo": "01",
+                "montoPago": 14,
+                "referencia": null,
+                "plazo": null,
+                "periodo": null
+            }
+        ],
+        "numPagoElectronico": null,
+        "observaciones": null
+    },
+    "apendice": null
+}

@@ -1,0 +1,93 @@
+{
+  "tipo": "01",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": null,
+    "receptor": {
+      "tipoDocumento": "13",
+      "numDocumento": "012345678",
+      "nrc": null,
+      "nombre": "María José Rivera",
+      "codActividad": null,
+      "descActividad": null,
+      "direccion": null,
+      "telefono": "70001234",
+      "correo": "mj@demo.sv"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 1,
+        "numeroDocumento": null,
+        "cantidad": 2,
+        "codigo": "7401234567890",
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Café molido 1 lb",
+        "precioUni": 4.52,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 9.04,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 1.04
+      },
+      {
+        "numItem": 2,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 1,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Servicio profesional de diseño",
+        "precioUni": 11.3,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 11.3,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 1.3
+      }
+    ],
+    "apendice": null,
+    "resumen": {
+      "totalNoSuj": 0,
+      "totalExenta": 0,
+      "totalGravada": 20.34,
+      "subTotalVentas": 20.34,
+      "descuNoSuj": 0,
+      "descuExenta": 0,
+      "descuGravada": 0,
+      "porcentajeDescuento": 0,
+      "totalDescu": 0,
+      "subTotal": 20.34,
+      "ivaRete": 0,
+      "montoTotalOperacion": 20.34,
+      "totalNoGravado": 0,
+      "totalPagar": 20.34,
+      "totalLetras": "VEINTE 34/100 DOLARES",
+      "saldoFavor": 0,
+      "condicionOperacion": 1,
+      "pagos": [
+        {
+          "codigo": "01",
+          "montoPago": 20.34,
+          "referencia": null,
+          "plazo": null,
+          "periodo": null
+        }
+      ],
+      "numPagoElectronico": null,
+      "observaciones": null,
+      "tributos": null,
+      "totalIva": 2.34
+    }
+  }
+}

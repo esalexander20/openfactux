@@ -1,0 +1,82 @@
+{
+    "identificacion": {
+        "version": 2,
+        "ambiente": "00",
+        "tipoDte": "14",
+        "numeroControl": "DTE-14-M001P001-000000000000007",
+        "codigoGeneracion": "51341CEB-4504-45FF-8A31-E98D10053064",
+        "tipoModelo": 1,
+        "tipoOperacion": 1,
+        "tipoContingencia": null,
+        "motivoContin": null,
+        "fecEmi": "2026-12-03",
+        "horEmi": "17:56:40",
+        "tipoMoneda": "USD"
+    },
+    "emisor": {
+        "nit": "06142803901121",
+        "nrc": "1234567",
+        "nombre": "EMISOR DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "01112",
+        "descActividad": "Cultivo de legumbres",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE PRUEBA #1"
+        },
+        "telefono": "22222222",
+        "codEstable": null,
+        "codPuntoVenta": null,
+        "correo": "empresa@example.com"
+    },
+    "receptor": {
+        "tipoDocumento": "13",
+        "numDocumento": "000000000",
+        "nombre": "PERSONA DE EJEMPLO",
+        "codActividad": "10005",
+        "descActividad": "Servicios personales",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "COLONIA DE EJEMPLO, CASA 1, SAN SALVADOR"
+        },
+        "telefono": "70000000",
+        "correo": "persona@example.com"
+    },
+    "cuerpoDocumento": [
+        {
+            "numItem": 1,
+            "tipoItem": 2,
+            "cantidad": 1,
+            "codigo": "SERV-LIMP",
+            "uniMedida": 99,
+            "descripcion": "SERVICIO DE LIMPIEZA DE CLINICA",
+            "precioUni": 40,
+            "montoDescu": 0,
+            "compra": 40
+        }
+    ],
+    "resumen": {
+        "totalCompra": 40,
+        "descu": 0,
+        "totalDescu": 0,
+        "subTotal": 40,
+        "reteRenta": 0,
+        "totalPagar": 40,
+        "totalLetras": "CUARENTA DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA 00/100",
+        "condicionOperacion": 1,
+        "pagos": [
+            {
+                "codigo": "01",
+                "montoPago": 40,
+                "referencia": null,
+                "plazo": null,
+                "periodo": null
+            }
+        ],
+        "observaciones": "Prueba FSE v2.0"
+    },
+    "apendice": null
+}

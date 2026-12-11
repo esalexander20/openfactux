@@ -1,0 +1,538 @@
+openapi: 3.0.3
+info:
+  title: openfactux API — DTE El Salvador
+  version: 2.0.0
+  description: |
+    Emission of Documentos Tributarios Electrónicos under **Normativa DTE v2.0**
+    (mandatory since 2026-12-01).
+
+    - The server builds `identificacion` (version, ambiente, codigoGeneracion, numeroControl,
+      fecEmi/horEmi in America/El_Salvador) and the `emisor` block from the company,
+      sucursal and punto de venta. Clients never send Hacienda credentials or the emisor.
+    - Every document is validated against Hacienda's official JSON schema and business rules
+      before a número de control is reserved.
+    - **Ambiente 01 (producción) is blocked** unless the server sets
+      `HACIENDA_ALLOW_PRODUCTION=true`. `GET /me` reports `production_enabled`.
+    - DTE versions come from `config/hacienda.php` (schemas in `resources/hacienda/schemas/`).
+      When Hacienda publishes a new version, register its schema there; this document lists the
+      versions currently accepted.
+  x-normativa: "2.0"
+servers:
+  - url: /api
+security:
+  - bearer: []
+
+tags:
+  - name: Auth
+  - name: Empresa
+  - name: DTE
+  - name: Invalidación
+  - name: Directorio
+  - name: Usuarios
+
+paths:
+  /login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Get an API token (rate limited per email and IP)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        "200": { description: Token, content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }
+        "401": { description: Invalid credentials }
+        "429": { description: Too many attempts }
+  /logout:
+    post:
+      tags: [Auth]
+      summary: Revoke the current token
+      responses: { "204": { description: Revoked } }
+  /me:
+    get:
+      tags: [Auth]
+      summary: Current user, company, production flag and supported DTE versions
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  role: { type: string, enum: [admin, emisor] }
+                  production_enabled: { type: boolean }
+                  normativa: { type: string, example: "2.0" }
+                  tipos_soportados:
+                    type: object
+                    additionalProperties:
+                      type: object
+                      properties: { nombre: { type: string }, version: { type: integer } }
+
+  /company:
+    get:
+      tags: [Empresa]
+      summary: The user's company (secrets never returned, only has_* flags)
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Company" } } } } }
+    put:
+      tags: [Empresa]
+      summary: Update the company (admin). Secret fields are write-only; empty keeps the current value.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CompanyInput" } } }
+      responses:
+        "200": { description: Updated }
+        "422": { description: Validation error (ambiente 01 is rejected while production is blocked) }
+
+  /sucursales:
+    get:
+      tags: [Empresa]
+      summary: Establishments with their puntos de venta
+      responses: { "200": { description: OK } }
+    post:
+      tags: [Empresa]
+      summary: Create an establishment (admin)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SucursalInput" } } } }
+      responses: { "201": { description: Created }, "422": { description: Validation error } }
+  /sucursales/{id}:
+    parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+    get: { tags: [Empresa], summary: One establishment, responses: { "200": { description: OK }, "404": { description: Not found } } }
+    put:
+      tags: [Empresa]
+      summary: Update (admin)
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/SucursalInput" } } } }
+      responses: { "200": { description: Updated } }
+    delete: { tags: [Empresa], summary: Deactivate (admin), responses: { "204": { description: Deactivated } } }
+  /puntos-venta:
+    get:
+      tags: [Empresa]
+      parameters: [{ name: sucursal_id, in: query, schema: { type: string } }]
+      responses: { "200": { description: OK } }
+    post:
+      tags: [Empresa]
+      summary: Create a punto de venta (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombre, sucursal_id, codPuntoVentaMH]
+              properties:
+                nombre: { type: string }
+                sucursal_id: { type: string }
+                codPuntoVentaMH: { type: string, pattern: "^[A-Z0-9]{4}$", example: P001 }
+                codPuntoVenta: { type: string, nullable: true }
+      responses: { "201": { description: Created } }
+
+  /dtes:
+    get:
+      tags: [DTE]
+      summary: Emitted documents of the company
+      parameters:
+        - { name: tipo_dte, in: query, schema: { $ref: "#/components/schemas/TipoDte" } }
+        - { name: estado, in: query, schema: { type: string, enum: [PROCESADO, RECHAZADO, PENDIENTE, ERROR] } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses: { "200": { description: Paginated list } }
+  /dtes/{codigo}:
+    get:
+      tags: [DTE]
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      summary: One document with its JSON, seal and Hacienda messages
+      responses: { "200": { description: OK }, "404": { description: Not found } }
+
+  /dtes/{tipo}/validate:
+    post:
+      tags: [DTE]
+      summary: Build and validate against Hacienda's schema + rules. Consumes no número, sends nothing.
+      parameters: [{ $ref: "#/components/parameters/Tipo" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EmisionRequest" } } } }
+      responses:
+        "200":
+          description: Validation result (check `valid`)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  valid: { type: boolean }
+                  version: { type: integer }
+                  errors: { type: array, items: { $ref: "#/components/schemas/ValidationError" } }
+                  dte: { type: object, description: The complete document as it would be signed (placeholder numeroControl) }
+        "403": { description: "Punto de venta of another company, or company in ambiente 01 while production is blocked" }
+        "422": { description: DTE type not supported by the current normativa }
+  /dtes/{tipo}/emit:
+    post:
+      tags: [DTE]
+      summary: Validate, reserve número de control, sign, send to Hacienda and store the result
+      parameters: [{ $ref: "#/components/parameters/Tipo" }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/EmisionRequest" } } } }
+      responses:
+        "201": { description: "PROCESADO — accepted, `sello_recibido` present", content: { application/json: { schema: { $ref: "#/components/schemas/EmisionResult" } } } }
+        "202": { description: PENDIENTE — Hacienda did not answer; the signed document is kept for retry }
+        "422": { description: "Fails schema/rules (`errors`), or RECHAZADO by Hacienda (`codigo_msg`, `descripcion_msg`, `observaciones`)" }
+        "403": { description: Production blocked or punto de venta not allowed }
+        "502": { description: Firmador or Hacienda authentication failed }
+  /dtes/{tipo}/emit-lote:
+    post:
+      tags: [DTE]
+      summary: "Local mode only: emit 1-20 copies of one document, answered by the local simulator (never Hacienda)"
+      parameters: [{ $ref: "#/components/parameters/Tipo" }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - { $ref: "#/components/schemas/EmisionRequest" }
+                - { type: object, required: [cantidad], properties: { cantidad: { type: integer, minimum: 1, maximum: 20 } } }
+      responses:
+        "201": { description: "`resultados[]` with codigo_generacion, numero_control, estado, firma_simulada" }
+        "409": { description: The company is not in local mode }
+        "422": { description: "Invalid document, missing configuration, or the firmador refused (partial `resultados`)" }
+
+  /dtes/resumen:
+    get:
+      tags: [DTE]
+      summary: Dashboard numbers for the current month (invalidated documents excluded)
+      responses: { "200": { description: OK } }
+  /dtes/{codigo}/pdf:
+    get:
+      tags: [DTE]
+      summary: Representación gráfica (PDF with QR to Hacienda's public lookup)
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: application/pdf }, "404": { description: Not found } }
+  /dtes/{codigo}/json:
+    get:
+      tags: [DTE]
+      summary: JSON delivered to the receptor (signed DTE + firmaElectronica + selloRecibido); PROCESADO or contingency, not invalidated
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: "attachment {codigoGeneracion}.json" }, "404": { description: Not found or not deliverable } }
+  /dtes/{codigo}/enviar:
+    post:
+      tags: [DTE]
+      summary: Email the PDF and the JSON to the receptor's correo (or `correo`). Roles admin/emisor. Needs MAIL_* on the server
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { correo: { type: string, format: email, nullable: true } } } } } }
+      responses:
+        "200": { description: "`message`, `envio` {correo, fecha, user_id}" }
+        "422": { description: "Not deliverable, no email address, or `tipo: configuracion` (mail not configured)" }
+        "502": { description: Mail server failed }
+  /dtes/{codigo}/invalidar/validate:
+    post:
+      tags: [Invalidación]
+      summary: Build and validate the evento de invalidación (schema v3). Sends nothing.
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvalidacionRequest" } } } }
+      responses:
+        "200": { description: "`valid`, `errors`, `evento`, `vence`" }
+        "422": { description: "Not allowed (deadline passed, related nota, not sealed, already invalidated) or request validation" }
+  /dtes/{codigo}/invalidar:
+    post:
+      tags: [Invalidación]
+      summary: Sign and send the evento de invalidación to Hacienda (definitive)
+      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: "#/components/schemas/InvalidacionRequest" } } } }
+      responses:
+        "200": { description: PROCESADO — the document is now invalidated }
+        "422": { description: "RECHAZADO by Hacienda, not allowed, rules, configuration (`tipo: configuracion`) or demo document" }
+        "403": { description: Production blocked }
+        "502": { description: Hacienda did not answer }
+  /contingencias:
+    get:
+      tags: [Contingencia]
+      summary: Contingencias of the company (latest 50), with deadlines (event = end + 24 h; documents = event seal + 72 h)
+      responses: { "200": { description: OK } }
+    post:
+      tags: [Contingencia]
+      summary: "Start a contingency on a punto de venta: while ACTIVA, emit signs and keeps documents (estado CONTINGENCIA, tipoModelo/tipoOperacion 2) without sending them"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [punto_venta_id, tipo]
+              properties:
+                punto_venta_id: { type: string }
+                tipo: { type: integer, minimum: 1, maximum: 5, description: "CAT-005: 1 MH system, 2 emisor system, 3 emisor internet, 4 emisor power, 5 other" }
+                motivo: { type: string, maxLength: 500, nullable: true, description: Required when tipo is 5 }
+                inicio: { type: string, format: date-time, nullable: true, description: "Default now; not in the future" }
+      responses:
+        "201": { description: Contingency (estado ACTIVA) }
+        "403": { description: Punto de venta not of the company }
+        "409": { description: The punto de venta is already in contingency }
+  /contingencias/{id}:
+    get:
+      tags: [Contingencia]
+      summary: Detail with its documents, event (without the signed JSON), lotes and a suggested responsable
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "404": { description: Not found } }
+  /contingencias/{id}/cerrar:
+    post:
+      tags: [Contingencia]
+      summary: "End the failure (fin, default now): CERRADA, or COMPLETADA when no document was issued"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "409": { description: Already ended } }
+  /contingencias/{id}/evento:
+    post:
+      tags: [Contingencia]
+      summary: "Build the evento de contingencia (schema v4), validate it, sign it and send it to /fesv/contingencia (?validar=1: validate only)"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: validar, in: query, required: false, schema: { type: boolean } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nombreResponsable, tipoDocResponsable, numeroDocResponsable]
+              properties:
+                nombreResponsable: { type: string, maxLength: 100 }
+                tipoDocResponsable: { type: string, description: CAT-022 }
+                numeroDocResponsable: { type: string, maxLength: 25 }
+      responses:
+        "200": { description: "Event accepted (estado EVENTO_ACEPTADO, evento.sello)" }
+        "409": { description: The contingency is not CERRADA }
+        "422": { description: "Invalid event (errors[]) or rejected by Hacienda (evento.estado RECHAZADO; can be sent again)" }
+        "502": { description: Hacienda did not answer; nothing changed }
+  /contingencias/{id}/transmitir:
+    post:
+      tags: [Contingencia]
+      summary: "After the event's seal: send the pending documents (lotes of up to 100 to /fesv/recepcionlote, or one by one with HACIENDA_CONTINGENCIA_ENVIO=individual) and read the lotes' answers. Repeatable."
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "Contingency with `resultado` {enviados, respondidos, avisos}; COMPLETADA when every document has an answer" }
+        "409": { description: The event has no seal yet }
+        "502": { description: Hacienda did not answer }
+  /clientes:
+    get: { tags: [Directorio], summary: Saved clients (search with q), responses: { "200": { description: OK } } }
+    post: { tags: [Directorio], summary: Create a client (admin/emisor), responses: { "201": { description: Created }, "422": { description: Validation } } }
+  /clientes/{id}:
+    get: { tags: [Directorio], summary: One client, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+    put: { tags: [Directorio], summary: Update (admin/emisor), parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+    delete: { tags: [Directorio], summary: Deactivate (admin/emisor), parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "204": { description: Deactivated } } }
+  /items:
+    get: { tags: [Directorio], summary: "Saved products/services (prices without IVA). `?rapido=1`: only the Cobro rápido buttons, alphabetical; `?codigo=`: exact bar code lookup", parameters: [{ name: rapido, in: query, required: false, schema: { type: boolean } }], responses: { "200": { description: OK } } }
+    post: { tags: [Directorio], summary: "Create (admin/emisor). Optional `rapido` (boolean): show as a Cobro rápido button", responses: { "201": { description: Created } } }
+  /cotizaciones:
+    get: { tags: [Cotizaciones], summary: "Quotes (any role): filters estado, q; estado_visible (VENCIDA computed), facturado, pendiente", responses: { "200": { description: OK } } }
+    post: { tags: [Cotizaciones], summary: "Create a draft (admin/emisor, module on): {cliente_id?, cliente{nombre, tipo consumidor|contribuyente|extranjero, …}, titulo, alcance?, items[], condiciones?, valida_hasta}", responses: { "201": { description: Created }, "409": { description: Module off } } }
+  /cotizaciones/{id}:
+    get: { tags: [Cotizaciones], summary: Quote detail, parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+    put: { tags: [Cotizaciones], summary: "Edit a draft (BORRADOR/POR_APROBAR only; 409 once approved or sent)", parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK }, "409": { description: Frozen } } }
+  /cotizaciones/{id}/{accion}:
+    post:
+      tags: [Cotizaciones]
+      summary: "solicitar (emisor) | aprobar, devolver {comentario}, anular {motivo} (admin) | enviar (seal + link, returned once) | enlace (new link) | registrar-aceptacion {nombre, documento?, nota} | nueva-version"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }, { name: accion, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "403": { description: Role }, "409": { description: "Not allowed in the current state" }, "422": { description: "Validation, or the seal failed (tipo configuracion)" } }
+  /cotizacion-publica/{token}:
+    get: { tags: [Cotizaciones], summary: "Client's private link (no auth, throttled): sealed content, estado, hash. Also /pdf; POST /aceptar {nombre, documento, acepto, hash} and /rechazar {motivo}, once", security: [], parameters: [{ name: token, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK }, "404": { description: Invalid or expired link }, "409": { description: "Already answered, expired, or hash mismatch" } } }
+  /exportar/{tipo}:
+    get:
+      tags: [Excel]
+      summary: "Download .xlsx (any role, recorded in the bitácora): clientes | productos (stock per sucursal with inventory on) | documentos (filters tipo_dte, estado, desde, hasta). ?plantilla=1 for clientes/productos"
+      parameters: [{ name: tipo, in: path, required: true, schema: { type: string, enum: [clientes, productos, documentos] } }]
+      responses: { "200": { description: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet } }
+  /importar/{tipo}:
+    post:
+      tags: [Excel]
+      summary: "Import clientes | productos (admin/emisor): {archivo: base64 xlsx, confirmar}. Review first; confirm saves only when no row has errors (rows validated with the forms' rules)"
+      parameters: [{ name: tipo, in: path, required: true, schema: { type: string, enum: [clientes, productos] } }]
+      responses: { "200": { description: "{total, crear, actualizar, existencias, errores[{fila, campo, mensaje}], total_errores, columnas_ignoradas, guardado}" }, "422": { description: "Not an xlsx, no Nombre/Descripción column, too many rows, or confirm with errors" } }
+  /inventario:
+    get:
+      tags: [Inventario]
+      summary: "Items with controla_stock and their stock per sucursal (any role). Filters: q (descripción or código), sucursal_id, bajo=1"
+      responses: { "200": { description: "[{id, codigo, descripcion, precio, stock{sucursal_id: n}, stock_minimo, tiene_foto}]" } }
+  /inventario/{id}/movimientos:
+    get:
+      tags: [Inventario]
+      summary: "Kardex of an item (any role): {item, data[{tipo entrada|salida|ajuste|venta|anulacion, cantidad, saldo, motivo, ref, usuario, sucursal_id}]}"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "404": { description: Not found } }
+    post:
+      tags: [Inventario]
+      summary: "Manual movement (admin/emisor, module on): {sucursal_id, tipo entrada|salida|ajuste, cantidad, motivo}; ajuste = counted stock"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "201": { description: "{id, descripcion, saldo}" }, "403": { description: Sucursal of another company }, "409": { description: Module off }, "422": { description: Item without controla_stock or validation } }
+  /items/{id}/foto:
+    get: { tags: [Inventario], summary: "Product photo (image/jpeg, any role)", parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: image/jpeg }, "404": { description: No photo } } }
+    put: { tags: [Inventario], summary: "Set photo (admin/emisor): {imagen: data URL jpeg|png|webp}; re-encoded to JPEG max 800 px", parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK }, "422": { description: Not an image } } }
+    delete: { tags: [Inventario], summary: "Remove photo (admin/emisor)", parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK } } }
+  /turnos:
+    get:
+      tags: [Caja]
+      summary: "Cash register shifts (any role). Filters: estado (ABIERTO|CERRADO), punto_venta_id. Paginated (25)"
+      responses: { "200": { description: OK } }
+    post:
+      tags: [Caja]
+      summary: "Open the caja of a punto de venta (admin/emisor): {punto_venta_id, monto_inicial}. One open per punto de venta"
+      responses: { "201": { description: Created }, "403": { description: Punto de venta of another company or inactive }, "409": { description: "Already open (`turno_id`)" } }
+  /turnos/{id}:
+    get:
+      tags: [Caja]
+      summary: "Shift with `resumen`: live while open; the fixed corte once closed (ventas_por_pago by CAT-017, efectivo_esperado, diferencia, detalle)"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: OK }, "404": { description: Not found } }
+  /turnos/{id}/movimientos:
+    post:
+      tags: [Caja]
+      summary: "Cash in/out of the drawer (admin/emisor): {tipo: entrada|salida, monto > 0, motivo}"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "201": { description: Created }, "409": { description: Closed } }
+  /turnos/{id}/cerrar:
+    post:
+      tags: [Caja]
+      summary: "Close with the counted cash (admin/emisor): {efectivo_contado, observaciones?}. Stores the corte; cannot be reopened"
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses: { "200": { description: "Turno + resumen (corte with efectivo_contado and diferencia)" }, "409": { description: Already closed } }
+  /bitacora:
+    get:
+      tags: [Usuarios]
+      summary: "Audit log of the company (admin): every write, login and failed login. Read-only; never contains request bodies or secrets"
+      parameters:
+        - { name: grupo, in: query, schema: { type: string, enum: [dte, contingencia, cliente, item, usuario, empresa, certificado, sucursal, punto_venta, turno, inventario, importar, exportar, cotizacion, sesion, otro] } }
+        - { name: user_id, in: query, schema: { type: string } }
+        - { name: desde, in: query, schema: { type: string, format: date } }
+        - { name: hasta, in: query, schema: { type: string, format: date } }
+        - { name: page, in: query, schema: { type: integer } }
+      responses: { "200": { description: "Paginated (50): {data[{created_at, usuario, rol, accion, descripcion, detalle, objeto{tipo,id,ref}, ip}], usuarios[]}" }, "403": { description: Not admin } }
+  /usuarios:
+    get: { tags: [Usuarios], summary: Users of the company (admin), responses: { "200": { description: OK }, "403": { description: Not admin } } }
+    post: { tags: [Usuarios], summary: Invite a user with a role; returns a one-time activation link (admin), responses: { "201": { description: Created } } }
+  /usuarios/{id}:
+    put: { tags: [Usuarios], summary: Change role or activo (admin), parameters: [{ name: id, in: path, required: true, schema: { type: string } }], responses: { "200": { description: OK }, "422": { description: Self-demotion or last admin } } }
+
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  parameters:
+    Tipo:
+      name: tipo
+      in: path
+      required: true
+      description: |
+        DTE type and the version currently emitted for it (Normativa v2.0):
+        - "01" Factura — version 2 (fe-f-v2.json)
+        - "03" Comprobante de Crédito Fiscal — version 4 (fe-ccf-v4.json)
+        - "05" Nota de Crédito — version 4 (fe-nc-v4.json)
+        - "06" Nota de Débito — version 4 (fe-nd-v4.json)
+        - "11" Factura de Exportación — version 3 (fe-fex-v3.json)
+        - "14" Factura de Sujeto Excluido — version 2 (fe-fse-v2.json)
+
+        "07" and "15" are rejected until their v2.0 schemas are registered.
+      schema: { $ref: "#/components/schemas/TipoDte" }
+  schemas:
+    TipoDte:
+      type: string
+      enum: ["01", "03", "05", "06", "11", "14"]
+    EmisionRequest:
+      type: object
+      required: [punto_venta_id, dte]
+      properties:
+        punto_venta_id: { type: string, description: Punto de venta of the user's company }
+        dte:
+          type: object
+          description: |
+            The document body as defined by the official schema for `tipo`, **without**
+            `identificacion` (built by the server). `emisor` is built by the server too; for
+            type 11 send only `emisor.tipoItemExpor`, `recintoFiscal`, `tipoRegimen`, `regimen`.
+            Keys the schema requires but you omit are sent as `null`.
+          properties:
+            receptor: { type: object }
+            cuerpoDocumento: { type: array, items: { type: object } }
+            resumen: { type: object }
+            documentoRelacionado: { type: array, nullable: true, items: { type: object } }
+            emisor: { type: object }
+    InvalidacionRequest:
+      type: object
+      required: [tipoAnulacion, nombreResponsable, tipDocResponsable, numDocResponsable, nombreSolicita, tipDocSolicita, numDocSolicita]
+      properties:
+        tipoAnulacion: { type: integer, enum: [1, 2, 3], description: "CAT-024: 1 error (needs codigoGeneracionR), 2 rescindir, 3 otro (needs motivoAnulacion)" }
+        motivoAnulacion: { type: string, maxLength: 200, nullable: true }
+        codigoGeneracionR: { type: string, nullable: true, description: "Replacement document (same company and type, PROCESADO)" }
+        nombreResponsable: { type: string, maxLength: 100 }
+        tipDocResponsable: { type: string, description: CAT-022 }
+        numDocResponsable: { type: string, maxLength: 20 }
+        nombreSolicita: { type: string, maxLength: 100 }
+        tipDocSolicita: { type: string, description: CAT-022 }
+        numDocSolicita: { type: string, maxLength: 20 }
+    ValidationError:
+      type: object
+      properties:
+        path: { type: string, example: /resumen/totalPagar }
+        message: { type: string }
+    EmisionResult:
+      type: object
+      properties:
+        codigo_generacion: { type: string }
+        numero_control: { type: string, example: DTE-03-M001P001-000000000000001 }
+        tipo_dte: { $ref: "#/components/schemas/TipoDte" }
+        version: { type: integer }
+        estado: { type: string, enum: [PROCESADO, RECHAZADO, PENDIENTE, ERROR] }
+        sello_recibido: { type: string, nullable: true, description: 40-char seal; the only proof of acceptance }
+        codigo_msg: { type: string, nullable: true }
+        descripcion_msg: { type: string, nullable: true }
+        observaciones: { type: array, items: { type: string } }
+    Direccion:
+      type: object
+      required: [departamento, municipio, distrito, complemento]
+      properties:
+        departamento: { type: string, pattern: "^[0-9]{2}$", description: CAT-012 }
+        municipio: { type: string, pattern: "^[0-9]{2}$", description: CAT-013 }
+        distrito: { type: string, pattern: "^[0-9]{2}$", description: CAT-008 (new in v2.0) }
+        complemento: { type: string, maxLength: 200 }
+    Company:
+      type: object
+      properties:
+        nit: { type: string }
+        nrc: { type: string }
+        nombre: { type: string }
+        ambiente: { type: string, enum: ["00", "01"] }
+        envio_local: { type: boolean, description: "Local (simulated) mode: documents are answered by the local simulator, never sent to Hacienda" }
+        modo_servicios: { type: boolean, description: "Cobro rápido screen (/cobro) turned on" }
+        direccion: { $ref: "#/components/schemas/Direccion" }
+        has_mh_user: { type: boolean }
+        has_mh_password: { type: boolean }
+        has_password_pri: { type: boolean }
+    CompanyInput:
+      type: object
+      required: [nit, nrc, nombre, codActividad, descActividad, telefono, correo, ambiente, direccion]
+      properties:
+        nit: { type: string, pattern: "^[0-9]{14}$" }
+        nrc: { type: string }
+        nombre: { type: string }
+        nombreComercial: { type: string, nullable: true }
+        codActividad: { type: string }
+        descActividad: { type: string }
+        telefono: { type: string }
+        correo: { type: string, format: email }
+        modo_servicios: { type: boolean, description: "Optional: turn the Cobro rápido screen on/off; omitted = unchanged" }
+        ambiente: { type: string, enum: ["00", "01", "11"], description: "01 only when production is enabled on the server; 11 = local simulated mode (our own code, not Hacienda's; stored as 00 + envio_local) only when HACIENDA_LOCAL_ENABLED=true" }
+        direccion: { $ref: "#/components/schemas/Direccion" }
+        mh_user: { type: string, writeOnly: true }
+        mh_password: { type: string, writeOnly: true }
+        password_pri: { type: string, writeOnly: true }
+    SucursalInput:
+      type: object
+      required: [nombre, tipoEstablecimiento, codEstableMH, direccion]
+      properties:
+        nombre: { type: string }
+        tipoEstablecimiento: { type: string, enum: ["01", "02", "04", "07", "20"] }
+        codEstableMH: { type: string, pattern: "^[A-Z0-9]{4}$", example: M001 }
+        codEstable: { type: string, nullable: true }
+        telefono: { type: string, nullable: true }
+        correo: { type: string, nullable: true }
+        direccion: { $ref: "#/components/schemas/Direccion" }

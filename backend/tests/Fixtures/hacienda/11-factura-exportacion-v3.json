@@ -1,0 +1,110 @@
+{
+    "identificacion": {
+        "version": 3,
+        "ambiente": "00",
+        "tipoDte": "11",
+        "numeroControl": "DTE-11-M001P001-000000000000006",
+        "codigoGeneracion": "D1BE846F-78B2-4FFA-81C6-2032A793828F",
+        "tipoModelo": 1,
+        "tipoOperacion": 1,
+        "tipoContingencia": null,
+        "motivoContin": null,
+        "fecEmi": "2026-12-03",
+        "horEmi": "17:56:40",
+        "tipoMoneda": "USD"
+    },
+    "documentoRelacionado": null,
+    "emisor": {
+        "nit": "06142803901121",
+        "nrc": "1234567",
+        "nombre": "EMISOR DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "01112",
+        "descActividad": "Cultivo de legumbres",
+        "nombreComercial": "EMPRESA DE PRUEBA",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE PRUEBA #1"
+        },
+        "telefono": "22222222",
+        "correo": "empresa@example.com",
+        "codEstable": null,
+        "codPuntoVenta": null,
+        "tipoItemExpor": 2,
+        "recintoFiscal": null,
+        "tipoRegimen": null,
+        "regimen": null
+    },
+    "receptor": {
+        "nombre": "FOREIGN CUSTOMER LLC",
+        "tipoDocumento": "37",
+        "numDocumento": "US-000000",
+        "descActividad": "Servicios de salud",
+        "nombreComercial": "FOREIGN CUSTOMER",
+        "codPais": "US",
+        "nombrePais": "Estados Unidos",
+        "complemento": "1 Example Ave, Miami, FL",
+        "tipoPersona": 2,
+        "telefono": "13055551234",
+        "correo": "billing@customer.example.com"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "compraTercero": null,
+    "cuerpoDocumento": [
+        {
+            "numItem": 1,
+            "tipoItem": 2,
+            "numeroDocumento": null,
+            "cantidad": 1,
+            "codigo": "TELEMED",
+            "codTributo": null,
+            "uniMedida": 99,
+            "descripcion": "Servicio de telemedicina internacional",
+            "precioUni": 500,
+            "montoDescu": 0,
+            "ventaGravada": 500,
+            "tributos": [
+                "C3"
+            ],
+            "noGravado": 0
+        }
+    ],
+    "resumen": {
+        "totalGravada": 500,
+        "descuGravada": 0,
+        "porcentajeDescuento": 0,
+        "totalDescu": 0,
+        "seguro": 0,
+        "flete": 0,
+        "tributos": [
+            {
+                "codigo": "C3",
+                "descripcion": "Impuesto al Valor Agregado (exportaciones) 0%",
+                "valor": 0
+            }
+        ],
+        "montoTotalOperacion": 500,
+        "totalNoGravado": 0,
+        "totalNoOnerosas": 0,
+        "totalPagar": 500,
+        "totalLetras": "QUINIENTOS DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA 00/100",
+        "saldoFavor": 0,
+        "condicionOperacion": 1,
+        "pagos": [
+            {
+                "codigo": "05",
+                "montoPago": 500,
+                "referencia": "WIRE-001",
+                "plazo": null,
+                "periodo": null
+            }
+        ],
+        "codIncoterms": null,
+        "descIncoterms": null,
+        "numPagoElectronico": null,
+        "observaciones": "Prueba FEX v3"
+    },
+    "apendice": null
+}

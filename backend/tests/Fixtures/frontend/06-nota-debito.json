@@ -1,0 +1,82 @@
+{
+  "tipo": "06",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": [
+      {
+        "tipoDocumento": "03",
+        "tipoGeneracion": 1,
+        "numeroDocumento": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+        "fechaEmision": "2026-12-01"
+      }
+    ],
+    "receptor": {
+      "tipoDocumento": "36",
+      "numDocumento": "06142011951044",
+      "nrc": "1500044",
+      "nombre": "DISTRIBUIDORA EL SOL, S.A. DE C.V.",
+      "codActividad": "46900",
+      "descActividad": "Venta al por mayor de otros productos",
+      "nombreComercial": "El Sol",
+      "direccion": {
+        "departamento": "06",
+        "municipio": "23",
+        "distrito": "14",
+        "complemento": "Calle Arce #1020"
+      },
+      "telefono": "22334455",
+      "correo": "compras@elsol.demo.sv"
+    },
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 2,
+        "cantidad": 1,
+        "codigo": null,
+        "uniMedida": 59,
+        "descripcion": "Cargo por horas adicionales",
+        "precioUni": 35,
+        "montoDescu": 0,
+        "numeroDocumento": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+        "codTributo": null,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 35,
+        "tributos": [
+          "20"
+        ],
+        "noGravado": 0,
+        "ivaPerci": 0,
+        "totalIva": 0,
+        "ivaRete": 0
+      }
+    ],
+    "resumen": {
+      "totalNoSuj": 0,
+      "totalExenta": 0,
+      "totalGravada": 35,
+      "subTotalVentas": 35,
+      "totalDescu": 0,
+      "tributos": [
+        {
+          "codigo": "20",
+          "descripcion": "Impuesto al Valor Agregado 13%",
+          "valor": 4.55
+        }
+      ],
+      "montoTotalOperacion": 39.55,
+      "ivaPerci": 0,
+      "totalIva": 0,
+      "ivaRete": 0,
+      "totalNoGravado": 0,
+      "totalPagar": 39.55,
+      "totalLetras": "TREINTA Y NUEVE 55/100 DOLARES",
+      "condicionOperacion": 1,
+      "observaciones": null,
+      "codigoRetencionMH": null,
+      "numPagoElectronico": null
+    },
+    "apendice": null
+  }
+}

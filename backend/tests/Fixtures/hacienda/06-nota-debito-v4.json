@@ -1,0 +1,109 @@
+{
+    "identificacion": {
+        "version": 4,
+        "ambiente": "00",
+        "tipoDte": "06",
+        "numeroControl": "DTE-06-M001P001-000000000000005",
+        "codigoGeneracion": "73873E33-3FEA-4BD4-A360-778F6E511E82",
+        "tipoModelo": 1,
+        "tipoOperacion": 1,
+        "tipoContingencia": null,
+        "motivoContin": null,
+        "fecEmi": "2026-12-03",
+        "horEmi": "17:56:40",
+        "tipoMoneda": "USD",
+        "fusion": null
+    },
+    "documentoRelacionado": [
+        {
+            "tipoDocumento": "03",
+            "tipoGeneracion": 1,
+            "numeroDocumento": "619DF603-8256-4E70-BDE5-B4E0DA97B05F",
+            "fechaEmision": "2026-12-03"
+        }
+    ],
+    "emisor": {
+        "nit": "06142803901121",
+        "nrc": "1234567",
+        "nombre": "EMISOR DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "01112",
+        "descActividad": "Cultivo de legumbres",
+        "nombreComercial": "EMPRESA DE PRUEBA",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE PRUEBA #1"
+        },
+        "telefono": "22222222",
+        "correo": "empresa@example.com"
+    },
+    "receptor": {
+        "tipoDocumento": "36",
+        "numDocumento": "06140101901019",
+        "nrc": "7654321",
+        "nombre": "CLIENTE DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "58200",
+        "descActividad": "Edición de programas informáticos (software)",
+        "nombreComercial": "CLIENTE EJEMPLO",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE EJEMPLO #2, SAN SALVADOR"
+        },
+        "telefono": "22220000",
+        "correo": "facturacion@cliente.example.com"
+    },
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+        {
+            "numItem": 1,
+            "tipoItem": 2,
+            "numeroDocumento": "619DF603-8256-4E70-BDE5-B4E0DA97B05F",
+            "cantidad": 1,
+            "codigo": "CARG01",
+            "codTributo": null,
+            "uniMedida": 99,
+            "descripcion": "Cargo adicional posterior a la venta",
+            "precioUni": 20,
+            "montoDescu": 0,
+            "ventaNoSuj": 0,
+            "ventaExenta": 0,
+            "ventaGravada": 20,
+            "tributos": [
+                "20"
+            ],
+            "noGravado": 0,
+            "ivaPerci": 0,
+            "totalIva": 0,
+            "ivaRete": 0
+        }
+    ],
+    "resumen": {
+        "totalNoSuj": 0,
+        "totalExenta": 0,
+        "totalGravada": 20,
+        "subTotalVentas": 20,
+        "totalDescu": 0,
+        "tributos": [
+            {
+                "codigo": "20",
+                "descripcion": "Impuesto al Valor Agregado 13%",
+                "valor": 2.6
+            }
+        ],
+        "ivaPerci": 0,
+        "totalIva": 0,
+        "ivaRete": 0,
+        "montoTotalOperacion": 22.6,
+        "totalNoGravado": 0,
+        "totalPagar": 22.6,
+        "totalLetras": "VEINTIDÓS DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA 60/100",
+        "condicionOperacion": 1,
+        "numPagoElectronico": null,
+        "observaciones": null,
+        "codigoRetencionMH": null
+    },
+    "apendice": null
+}

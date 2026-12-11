@@ -1,0 +1,9 @@
+node_modules
+.next
+.env*
+!.env.example
+.omc
+.DS_Store
+*.tsbuildinfo
+Dockerfile
+.dockerignore

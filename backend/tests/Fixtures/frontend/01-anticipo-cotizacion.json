@@ -1,0 +1,74 @@
+{
+  "tipo": "01",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": null,
+    "receptor": {
+      "tipoDocumento": null,
+      "numDocumento": null,
+      "nrc": null,
+      "nombre": "Cliente de la cotización",
+      "codActividad": null,
+      "descActividad": null,
+      "direccion": null,
+      "telefono": null,
+      "correo": "cliente@demo.sv"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 1,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Desarrollo de sistema (anticipo 50%)",
+        "precioUni": 565,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 565,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 65
+      }
+    ],
+    "apendice": null,
+    "resumen": {
+      "totalNoSuj": 0,
+      "totalExenta": 0,
+      "totalGravada": 565,
+      "subTotalVentas": 565,
+      "descuNoSuj": 0,
+      "descuExenta": 0,
+      "descuGravada": 0,
+      "porcentajeDescuento": 0,
+      "totalDescu": 0,
+      "subTotal": 565,
+      "ivaRete": 0,
+      "montoTotalOperacion": 565,
+      "totalNoGravado": 0,
+      "totalPagar": 565,
+      "totalLetras": "QUINIENTOS SESENTA Y CINCO 00/100 DOLARES",
+      "saldoFavor": 0,
+      "condicionOperacion": 1,
+      "pagos": [
+        {
+          "codigo": "05",
+          "montoPago": 565,
+          "referencia": null,
+          "plazo": null,
+          "periodo": null
+        }
+      ],
+      "numPagoElectronico": null,
+      "observaciones": "Cotización COT-2026-0001 v1: Desarrollo de sistema · anticipo 50%",
+      "tributos": null,
+      "totalIva": 65
+    }
+  }
+}

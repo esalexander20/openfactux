@@ -1,0 +1,114 @@
+{
+    "identificacion": {
+        "version": 4,
+        "ambiente": "00",
+        "tipoDte": "03",
+        "numeroControl": "DTE-03-M001P001-000000000000003",
+        "codigoGeneracion": "619DF603-8256-4E70-BDE5-B4E0DA97B05F",
+        "tipoModelo": 1,
+        "tipoOperacion": 1,
+        "tipoContingencia": null,
+        "motivoContin": null,
+        "fecEmi": "2026-12-03",
+        "horEmi": "17:56:40",
+        "tipoMoneda": "USD"
+    },
+    "documentoRelacionado": null,
+    "emisor": {
+        "nit": "06142803901121",
+        "nrc": "1234567",
+        "nombre": "EMISOR DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "01112",
+        "descActividad": "Cultivo de legumbres",
+        "nombreComercial": "EMPRESA DE PRUEBA",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE PRUEBA #1"
+        },
+        "telefono": "22222222",
+        "correo": "empresa@example.com",
+        "codEstable": null,
+        "codPuntoVenta": null
+    },
+    "receptor": {
+        "nit": "06140101901019",
+        "nrc": "7654321",
+        "nombre": "CLIENTE DE EJEMPLO, S.A. DE C.V.",
+        "codActividad": "58200",
+        "descActividad": "Edición de programas informáticos (software)",
+        "nombreComercial": "CLIENTE EJEMPLO",
+        "direccion": {
+            "departamento": "06",
+            "municipio": "23",
+            "distrito": "14",
+            "complemento": "CALLE DE EJEMPLO #2, SAN SALVADOR"
+        },
+        "telefono": "22220000",
+        "correo": "facturacion@cliente.example.com"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+        {
+            "numItem": 1,
+            "tipoItem": 2,
+            "numeroDocumento": null,
+            "codigo": "CONS01",
+            "codTributo": null,
+            "descripcion": "Consulta médica empresarial",
+            "cantidad": 1,
+            "uniMedida": 99,
+            "precioUni": 100,
+            "montoDescu": 0,
+            "ventaNoSuj": 0,
+            "ventaExenta": 0,
+            "ventaGravada": 100,
+            "tributos": [
+                "20"
+            ],
+            "psv": 0,
+            "noGravado": 0
+        }
+    ],
+    "resumen": {
+        "totalNoSuj": 0,
+        "totalExenta": 0,
+        "totalGravada": 100,
+        "subTotalVentas": 100,
+        "descuNoSuj": 0,
+        "descuExenta": 0,
+        "descuGravada": 0,
+        "porcentajeDescuento": 0,
+        "totalDescu": 0,
+        "tributos": [
+            {
+                "codigo": "20",
+                "descripcion": "Impuesto al Valor Agregado 13%",
+                "valor": 13
+            }
+        ],
+        "subTotal": 100,
+        "ivaPerci": 0,
+        "ivaRete": 0,
+        "montoTotalOperacion": 113,
+        "totalNoGravado": 0,
+        "totalPagar": 113,
+        "totalLetras": "CIENTO TRECE DÓLARES DE LOS ESTADOS UNIDOS DE AMÉRICA 00/100",
+        "saldoFavor": 0,
+        "condicionOperacion": 1,
+        "pagos": [
+            {
+                "codigo": "01",
+                "montoPago": 113,
+                "referencia": null,
+                "plazo": null,
+                "periodo": null
+            }
+        ],
+        "numPagoElectronico": null,
+        "observaciones": null
+    },
+    "apendice": null
+}

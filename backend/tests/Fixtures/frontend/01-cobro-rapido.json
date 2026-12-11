@@ -1,0 +1,112 @@
+{
+  "tipo": "01",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": null,
+    "receptor": {
+      "tipoDocumento": null,
+      "numDocumento": null,
+      "nrc": null,
+      "nombre": null,
+      "codActividad": null,
+      "descActividad": null,
+      "direccion": null,
+      "telefono": null,
+      "correo": "cliente@demo.sv"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 2,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Corte de cabello",
+        "precioUni": 5.65,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 11.3,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 1.3
+      },
+      {
+        "numItem": 2,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 1,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Arreglo de barba",
+        "precioUni": 3.39,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 3.39,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 0.39
+      },
+      {
+        "numItem": 3,
+        "tipoItem": 2,
+        "numeroDocumento": null,
+        "cantidad": 3,
+        "codigo": null,
+        "codTributo": null,
+        "uniMedida": 59,
+        "descripcion": "Lavado",
+        "precioUni": 1.13,
+        "montoDescu": 0,
+        "ventaNoSuj": 0,
+        "ventaExenta": 0,
+        "ventaGravada": 3.39,
+        "tributos": null,
+        "psv": 0,
+        "noGravado": 0,
+        "ivaItem": 0.39
+      }
+    ],
+    "apendice": null,
+    "resumen": {
+      "totalNoSuj": 0,
+      "totalExenta": 0,
+      "totalGravada": 18.08,
+      "subTotalVentas": 18.08,
+      "descuNoSuj": 0,
+      "descuExenta": 0,
+      "descuGravada": 0,
+      "porcentajeDescuento": 0,
+      "totalDescu": 0,
+      "subTotal": 18.08,
+      "ivaRete": 0,
+      "montoTotalOperacion": 18.08,
+      "totalNoGravado": 0,
+      "totalPagar": 18.08,
+      "totalLetras": "DIECIOCHO 08/100 DOLARES",
+      "saldoFavor": 0,
+      "condicionOperacion": 1,
+      "pagos": [
+        {
+          "codigo": "01",
+          "montoPago": 18.08,
+          "referencia": null,
+          "plazo": null,
+          "periodo": null
+        }
+      ],
+      "numPagoElectronico": null,
+      "observaciones": null,
+      "tributos": null,
+      "totalIva": 2.08
+    }
+  }
+}

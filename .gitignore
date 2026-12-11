@@ -1,0 +1,20 @@
+.env
+respaldos/
+
+# Never publish real taxpayer data or signing material
+*.crt
+*.p12
+*.pfx
+*.pem
+*.key
+pre-production/
+evidence/
+docs/examples-dteJson/
+docs/example-docs/
+.DS_Store
+.omc/
+*.sqlite
+*.log
+
+# Internal documentation: kept in the private working copy only
+docs/

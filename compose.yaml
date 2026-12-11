@@ -1,0 +1,119 @@
+# openfactux stack for Docker Compose or Podman Compose.
+#   cp .env.docker.example .env      # then set APP_KEY
+#   docker compose up -d --build     # or: podman compose up -d --build
+# Only the frontend is published. Laravel, MongoDB and the firmador stay on the internal network
+# (the firmador receives the private-key password in every request).
+
+# Pinned project name: volumes are facturapp_* whatever the folder is called (renaming or re-unzipping the folder
+# must never start an empty database). Keep "facturapp": existing installations keep their data under it.
+name: facturapp
+
+
+x-limits: &small
+  restart: unless-stopped
+  init: true
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  mongo:
+    <<: *small
+    image: docker.io/library/mongo:8
+    # Default WiredTiger cache is 50% of host RAM; cap it.
+    command: ["--wiredTigerCacheSizeGB", "0.25", "--quiet"]
+    volumes: [mongo-data:/data/db]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      retries: 10
+
+  firmador:
+    <<: *small
+    # Ministerio de Hacienda's signer. amd64-only image: emulated on Apple Silicon.
+    image: ${FIRMADOR_IMAGE:-docker.io/svfe/svfe-api-firmador:v20230109}
+    platform: linux/amd64
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Picked up by any JVM; caps heap so the container stays small.
+      JAVA_TOOL_OPTIONS: -Xmx256m -Xss512k -XX:+UseSerialGC
+    volumes:
+      # <NIT>.crt files, written by the backend after an admin uploads and validates them in the app.
+      # Read-only here; certs-owner makes the volume writable for the backend.
+      - { type: volume, source: firmador-certs, target: /uploads, read_only: true, volume: { nocopy: true } }
+    mem_limit: 448m
+
+  certs-owner:
+    # One-shot: gives the certificate volume to the backend's user (uid 1000) before it starts. Copy-up ownership of
+    # empty volumes differs between Podman/Docker versions and left it root-owned (certificate upload failed).
+    # Reuses the mongo image (already pulled) for its chown.
+    image: docker.io/library/mongo:8
+    entrypoint: ["chown", "1000:1000", "/v"]
+    volumes: [ "firmador-certs:/v" ]
+    restart: "no"
+    mem_limit: 32m
+
+  backend:
+    <<: *small
+    build: ./backend
+    # Built locally, never pulled. Only the image name changed: the project (and its volumes) is pinned to "facturapp" above.
+    image: localhost/openfactux-backend:latest
+    environment:
+      APP_NAME: ${APP_NAME:-openfactux}
+      APP_KEY: ${APP_KEY:?set APP_KEY in .env}
+      APP_URL: http://backend:8000
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      DB_CONNECTION: mongodb
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DATABASE: ${MONGODB_DATABASE:-facturapp}
+      CACHE_STORE: mongodb
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      LOG_LEVEL: ${LOG_LEVEL:-warning}
+      SANCTUM_EXPIRATION: 480
+      # Requests only arrive from the Next.js container on the private compose network.
+      TRUSTED_PROXIES: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      BASE_URL_FIRM: http://firmador:8113
+      HACIENDA_FIRMADOR_UPLOADS: /firmador-uploads
+      BASE_URL_AUTH_DEV: https://apitest.dtes.mh.gob.sv
+      BASE_URL_RECEPTION_DEV: https://apitest.dtes.mh.gob.sv/fesv
+      # Never enable here. Production is an explicit business decision (see CLAUDE.md).
+      HACIENDA_ALLOW_PRODUCTION: "false"
+      # Lets a company choose "Local · simulado" (Empresa page): full flow, nothing ever reaches Hacienda.
+      HACIENDA_LOCAL_ENABLED: ${HACIENDA_LOCAL_ENABLED:-true}
+      # Outgoing email ("Enviar al cliente": PDF + JSON). log = not configured, the app asks to download and send by hand.
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_SCHEME: ${MAIL_SCHEME:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-facturas@example.com}
+    volumes:
+      # Certificates uploaded in the app are written here; the firmador reads the same volume.
+      - firmador-certs:/firmador-uploads
+    depends_on:
+      mongo: { condition: service_healthy }
+      certs-owner: { condition: service_completed_successfully }
+      firmador: { condition: service_started }
+    mem_limit: 256m
+    healthcheck:
+      # No spaces inside the PHP code: Podman 4.x (Ubuntu 24.04) splits healthcheck args on spaces.
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up')===false?1:0);"]
+      interval: 15s
+      start_period: 20s
+      retries: 5
+
+  frontend:
+    <<: *small
+    build: ./frontend
+    image: localhost/openfactux-frontend:latest
+    environment:
+      LARAVEL_API_URL: http://backend:8000
+    ports: ["${FRONTEND_PORT:-3000}:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    mem_limit: 256m
+
+volumes:
+  mongo-data:
+  firmador-certs:

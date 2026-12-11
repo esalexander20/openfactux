@@ -1,0 +1,84 @@
+{
+  "tipo": "11",
+  "relacionado": "7A3F5C2E-1B4D-4E8F-9A0B-1C2D3E4F5A6B",
+  "dte": {
+    "documentoRelacionado": null,
+    "receptor": {
+      "nombre": "ACME DIGITAL LLC",
+      "tipoDocumento": "37",
+      "numDocumento": "EIN-12-3456789",
+      "descActividad": "Software",
+      "nombreComercial": "Acme",
+      "codPais": "US",
+      "nombrePais": "Estados Unidos",
+      "complemento": "500 Market St, San Francisco, CA",
+      "tipoPersona": 2,
+      "telefono": "14155550100",
+      "correo": "ap@acme.example.com"
+    },
+    "otrosDocumentos": null,
+    "ventaTercero": null,
+    "compraTercero": null,
+    "cuerpoDocumento": [
+      {
+        "numItem": 1,
+        "tipoItem": 2,
+        "cantidad": 1,
+        "codigo": null,
+        "uniMedida": 59,
+        "descripcion": "Servicio profesional de diseño",
+        "precioUni": 3200,
+        "montoDescu": 0,
+        "numeroDocumento": null,
+        "codTributo": null,
+        "ventaGravada": 3200,
+        "tributos": [
+          "C3"
+        ],
+        "noGravado": 0
+      }
+    ],
+    "apendice": null,
+    "emisor": {
+      "tipoItemExpor": 2,
+      "recintoFiscal": null,
+      "tipoRegimen": null,
+      "regimen": null
+    },
+    "resumen": {
+      "totalGravada": 3200,
+      "descuGravada": 0,
+      "porcentajeDescuento": 0,
+      "totalDescu": 0,
+      "seguro": 0,
+      "flete": 0,
+      "tributos": [
+        {
+          "codigo": "C3",
+          "descripcion": "Impuesto al Valor Agregado (exportaciones) 0%",
+          "valor": 0
+        }
+      ],
+      "montoTotalOperacion": 3200,
+      "totalNoGravado": 0,
+      "totalNoOnerosas": 0,
+      "totalPagar": 3200,
+      "totalLetras": "TRES MIL DOSCIENTOS 00/100 DOLARES",
+      "saldoFavor": 0,
+      "condicionOperacion": 1,
+      "pagos": [
+        {
+          "codigo": "05",
+          "montoPago": 3200,
+          "referencia": "WIRE-2026-12",
+          "plazo": null,
+          "periodo": null
+        }
+      ],
+      "codIncoterms": null,
+      "descIncoterms": null,
+      "numPagoElectronico": null,
+      "observaciones": null
+    }
+  }
+}
