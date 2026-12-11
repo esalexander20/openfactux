@@ -19,7 +19,9 @@ class AuthController extends Controller
             'password' => 'required|string|max:255',
         ]);
 
-        $user = User::where('email', $credentials['email'])->first();
+        // Stored lowercase; the exact match keeps accounts saved before emails were normalized working.
+        $user = User::where('email', User::normalizarEmail($credentials['email']))->first()
+            ?? User::where('email', $credentials['email'])->first();
         // Always run a hash check so response time doesn't reveal whether the email exists.
         $valid = Hash::check($credentials['password'], $user?->password ?? '$2y$12$WycdKhVvRnHiaO.Updjgdu0GB464fDR8aU8SR2GvBBmsHFmXcTjgO');
         if (! $user || ! $valid || blank($user->company_id) || $user->activo === false) {

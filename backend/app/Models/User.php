@@ -39,6 +39,18 @@ class User extends Authenticatable
         'setup_token_expires_at',
     ];
 
+    /** Emails are stored trimmed and lowercase so login matches whatever case was typed (old-style mutator on purpose:
+     *  a method named email() would be read as a relation by laravel-mongodb). */
+    public function setEmailAttribute(?string $value): void
+    {
+        $this->attributes['email'] = $value === null ? null : self::normalizarEmail($value);
+    }
+
+    public static function normalizarEmail(string $email): string
+    {
+        return strtolower(trim($email));
+    }
+
     /**
      * Get the attributes that should be cast.
      *

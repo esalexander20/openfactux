@@ -40,6 +40,7 @@ companies**.
 ## Conventions / gotchas learned
 - New Hacienda version = copy schema into `resources/hacienda/schemas/` + change `config/hacienda.php`. No code.
 - PHP turns array keys like `"11"` into ints; compare DTE types as strings.
+- User emails are stored trimmed + lowercase (`User::setEmailAttribute`); look users up with `User::normalizarEmail()` (login also tries the exact value for older rows).
 - Sucursal `codEstable` (internal code) must be exactly 4 chars or empty: every emission schema has `emisor.codEstable` minLength/maxLength 4.
 - laravel-mongodb 5: `$model->unset()` only persists after `save()`.
 - laravel-mongodb 5 ignores `protected $collection`: the collection is `$table` or the default plural (real names: `sucursals`, `punto_ventas`, not `sucursales`/`puntos_venta`). New models must set `$table`; don't rename the existing ones (data lives there).

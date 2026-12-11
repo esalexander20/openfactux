@@ -40,6 +40,15 @@ it('activates an invitation once, stores only a hash and rejects reuse', functio
     $this->postJson('/api/login', ['email' => 'nuevo@cliente.sv', 'password' => 'ClaveSegura2026'])->assertOk();
 });
 
+it('logs in whatever the case or spaces of the invited email', function () {
+    $token = invite(' Nuevo@Cliente.SV ');
+    expect(User::first()->email)->toBe('nuevo@cliente.sv');
+    $this->postJson('/api/activar', ['token' => $token, 'password' => 'ClaveSegura2026'])->assertOk();
+    $this->postJson('/api/login', ['email' => 'NUEVO@cliente.sv', 'password' => 'ClaveSegura2026'])->assertOk();
+    $this->postJson('/api/login', ['email' => 'nuevo@cliente.sv', 'password' => 'ClaveSegura2026'])->assertOk();
+    expect(Artisan::call('openfactux:invite', ['email' => 'NUEVO@cliente.sv']))->toBe(1); // already taken
+});
+
 it('rejects an expired invitation', function () {
     $token = invite();
     User::where('email', 'nuevo@cliente.sv')->first()->forceFill(['setup_token_expires_at' => now()->subMinute()])->save();

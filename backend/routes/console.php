@@ -45,6 +45,7 @@ Artisan::command('openfactux:import-catalogos {xlsx}', function (string $xlsx) {
 })->purpose("Import Hacienda's catalog workbook into resources/hacienda/catalogos.json")->setAliases(['facturapp:import-catalogos']);
 
 Artisan::command('openfactux:invite {email} {--nombre=}', function (string $email) {
+    $email = \App\Models\User::normalizarEmail($email);
     $v = validator(['email' => $email], ['email' => 'required|email|max:255|unique:users,email']);
     if ($v->fails()) {
         $this->error($v->errors()->first());
