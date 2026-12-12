@@ -1,7 +1,7 @@
 #!/bin/sh
 # openfactux: one command to install/start the whole stack with Podman (or Docker).
 #   ./openfactux.sh                 install (first time) and start
-#   ./openfactux.sh invitar EMAIL   create a company + admin, prints the activation link (restablecer EMAIL: new password)
+#   ./openfactux.sh invitar EMAIL   create a company + admin, prints the activation link
 #   ./openfactux.sh detener | logs | estado | actualizar | reconstruir | respaldar
 set -eu
 cd "$(dirname "$0")"
@@ -111,9 +111,6 @@ case "${1:-iniciar}" in
   iniciar | start) up ;;
   invitar) [ $# -ge 2 ] || { echo "Uso: $0 invitar correo@empresa.com [\"Nombre\"]" >&2; exit 1; }
            invitar "$2" "${3:-}" ;;
-  # Forgotten password: prints a one-time link to choose a new one.
-  restablecer) [ $# -ge 2 ] || { echo "Uso: $0 restablecer correo@empresa.com" >&2; exit 1; }
-               $COMPOSE exec -T backend php artisan openfactux:restablecer "$2" ;;
   detener | stop) $COMPOSE down ;;
   logs) $COMPOSE logs -f --tail=100 ;;
   estado | status) $COMPOSE ps; $ENGINE stats --no-stream ;;
