@@ -49,6 +49,17 @@ it('logs in whatever the case or spaces of the invited email', function () {
     expect(Artisan::call('openfactux:invite', ['email' => 'NUEVO@cliente.sv']))->toBe(1); // already taken
 });
 
+it('resets the access of an existing user with a new one-time link', function () {
+    $this->postJson('/api/activar', ['token' => invite(), 'password' => 'ClaveSegura2026'])->assertOk();
+
+    expect(Artisan::call('openfactux:restablecer', ['email' => 'NUEVO@cliente.sv ']))->toBe(0);
+    preg_match('/token=([a-f0-9]{64})/', Artisan::output(), $m);
+    $this->postJson('/api/activar', ['token' => $m[1], 'password' => 'OtraClave2027x'])->assertOk();
+    $this->postJson('/api/login', ['email' => 'nuevo@cliente.sv', 'password' => 'ClaveSegura2026'])->assertStatus(401);
+    $this->postJson('/api/login', ['email' => 'nuevo@cliente.sv', 'password' => 'OtraClave2027x'])->assertOk();
+    expect(Artisan::call('openfactux:restablecer', ['email' => 'nadie@cliente.sv']))->toBe(1);
+});
+
 it('rejects an expired invitation', function () {
     $token = invite();
     User::where('email', 'nuevo@cliente.sv')->first()->forceFill(['setup_token_expires_at' => now()->subMinute()])->save();

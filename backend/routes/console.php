@@ -65,6 +65,21 @@ Artisan::command('openfactux:invite {email} {--nombre=}', function (string $emai
     $this->line(rtrim((string) env('FRONTEND_URL', 'http://localhost:3000'), '/').'/activar?token='.$token);
 })->purpose('Invite a new company: prints a one-time activation link')->setAliases(['facturapp:invite']);
 
+// Forgotten password (also the only admin locked out): new one-time link; the current password keeps working until it is used.
+Artisan::command('openfactux:restablecer {email}', function (string $email) {
+    $user = \App\Models\User::where('email', \App\Models\User::normalizarEmail($email))->first()
+        ?? \App\Models\User::where('email', $email)->first();
+    if (! $user) {
+        $this->error('No existe un usuario con ese correo.');
+
+        return 1;
+    }
+    $token = \App\Http\Controllers\Api\ActivationController::issueToken();
+    $user->forceFill(['setup_token_hash' => hash('sha256', $token), 'setup_token_expires_at' => now()->addHours(72)])->save();
+    $this->info('Abra este enlace para elegir una contraseña nueva (válido 72 horas, un solo uso):');
+    $this->line(\App\Http\Controllers\Api\UsuarioController::enlace($token));
+})->purpose('Reset access: prints a one-time link to choose a new password');
+
 /*
 | Demo data for MANUAL testing (documented in docs/desarrollo-y-pruebas.md). Idempotent: re-running resets the
 | demo users' passwords and reuses existing records. Never runs in production.

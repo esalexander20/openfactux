@@ -266,6 +266,7 @@ computadora, esa dirección debe ser accesible para ellos (por ejemplo, el domin
 | Lo que pasa | Qué hacer |
 |---|---|
 | "El enlace de activación no es válido o expiró" | El enlace ya se usó, venció, o se creó fuera de esta instalación. Si ya eligió su contraseña, ingrese en http://localhost:3000/login. Si no, pida uno nuevo: `sh openfactux.sh invitar otrocorreo@… "Nombre"` |
+| "Credenciales inválidas" y está seguro del correo, u olvidó su contraseña | `sh openfactux.sh restablecer su@correo.com`, abra el enlace que aparece y **escriba** (no pegue) una contraseña nueva |
 | "The email has already been taken" al invitar | Esa cuenta ya existe: ingrese con su contraseña en http://localhost:3000/login, o invite con otro correo |
 | La página se ve sin colores (texto plano) | Use **Chrome** o **Edge**. En Safari: Ajustes → Privacidad → Gestionar datos de sitios web → elimine "localhost" y recargue con Cmd + Shift + R |
 | "This site can't be reached" / no carga | openfactux está apagado: `sh openfactux.sh` (en Windows, primero abra Ubuntu y `cd ~/openfactux`) |
