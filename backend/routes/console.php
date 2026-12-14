@@ -53,7 +53,8 @@ Artisan::command('openfactux:invite {email} {--nombre=}', function (string $emai
         return 1;
     }
 
-    $company = \App\Models\Company::create(['nombre' => $this->option('nombre') ?: 'Nueva empresa', 'ambiente' => '00', 'onboarding' => 'pending']);
+    // Starts in local (simulated) mode when the server allows it, so a new user can try everything without Hacienda.
+    $company = \App\Models\Company::create(['nombre' => $this->option('nombre') ?: 'Nueva empresa', 'ambiente' => '00', 'onboarding' => 'pending', 'envio_local' => (bool) config('hacienda.local.enabled')]);
     $token = \App\Http\Controllers\Api\ActivationController::issueToken();
     $user = new \App\Models\User(['name' => $this->option('nombre') ?: $email, 'email' => $email, 'password' => \Illuminate\Support\Str::random(64)]);
     $user->forceFill([

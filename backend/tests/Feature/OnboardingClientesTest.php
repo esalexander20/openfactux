@@ -74,6 +74,23 @@ it('onboards a freelancer and creates the single sucursal + punto de venta autom
     $this->getJson('/api/me')->assertJsonPath('company.onboarding', 'completed')->assertJsonPath('company.clasificacion', 'freelance');
 });
 
+it('starts a new company in local mode only when the server allows it, and onboarding keeps it', function () use ($empresa) {
+    config(['hacienda.local.enabled' => false]);
+    invite('apagado@cliente.sv');
+    expect((bool) Company::first()->envio_local)->toBeFalse();
+
+    config(['hacienda.local.enabled' => true]);
+    invite();
+    $user = User::where('email', 'nuevo@cliente.sv')->first();
+    Sanctum::actingAs($user);
+    $this->putJson('/api/onboarding', ['step' => 'clasificacion', 'clasificacion' => 'freelance'])->assertOk();
+    $this->putJson('/api/onboarding', $empresa)->assertOk(); // the wizard sends ambiente 00
+
+    $c = Company::find($user->company_id);
+    expect($c->esLocal())->toBeTrue()->and($c->faltantesEnvio())->not->toContain('Usuario API de Hacienda');
+    $this->getJson('/api/me')->assertJsonPath('company.envio_local', true);
+});
+
 it('onboards a small company with its own first establishment', function () use ($empresa) {
     invite();
     $user = User::where('email', 'nuevo@cliente.sv')->first();

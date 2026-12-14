@@ -29,7 +29,8 @@ companies**.
 - Backend tests: `cd backend && php artisan test` (uses DB `facturapp_test`, **wiped by every run**; all HTTP faked).
 - Frontend: `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npx tsx lib/dte.check.ts` (money math).
 - Manual testing DB: `facturapp_e2e` (`php artisan serve` does NOT pass `MONGODB_DATABASE`, use `php -S` from `backend/public`).
-- New customer: `php artisan openfactux:invite email --nombre="..."` (one-time link, 72 h).
+- New customer: `php artisan openfactux:invite email --nombre="..."` (one-time link, 72 h). The company starts in local
+  mode (`envio_local`) when `HACIENDA_LOCAL_ENABLED` is on (containers default it to true); the wizard keeps it.
 - Demo data (manual testing): `MONGODB_DATABASE=facturapp_e2e php artisan openfactux:demo` (password `DemoFactura2026`).
 - After changing `frontend/lib/documentos.ts`: `npx tsx lib/documentos.fixtures.ts` then `php artisan test`.
 - Postman collection: `php artisan openfactux:postman` regenerates `docs/api/FacturApp-v2.postman_collection.json`

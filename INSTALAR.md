@@ -204,12 +204,12 @@ El asistente de bienvenida le hace 4 preguntas:
 
 ## Paso 5 · Probar sin Hacienda (modo simulado)
 
-1. En el menú, abra **Mi negocio** (freelance) o **Empresa** (pequeña empresa).
-2. En **Ambiente** elija **Local · simulado, sin Hacienda** y haga clic en **Guardar**.
-   Aparece un aviso morado **"Modo LOCAL"**: todo lo que emita es de práctica.
-3. Vaya a **Emitir**, elija **Factura**, agregue un cliente y una línea (por ejemplo "Diseño de logo", $100).
-4. Clic en **Solo validar** (revisa errores sin enviar nada) y luego en **Firmar y enviar (simulado local)**.
-5. Verá el documento **PROCESADO** con un sello que empieza con `SIMULADO`, y su **PDF** listo para descargar.
+1. Su cuenta nueva ya empieza en **Local · simulado, sin Hacienda**: verá un aviso morado **"Modo LOCAL"**.
+   Todo lo que emita es de práctica y nunca llega a Hacienda.
+   (Se cambia en **Mi negocio** o **Empresa** → **Ambiente**.)
+2. Vaya a **Emitir**, elija **Factura**, agregue un cliente y una línea (por ejemplo "Diseño de logo", $100).
+3. Clic en **Solo validar** (revisa errores sin enviar nada) y luego en **Firmar y enviar (simulado local)**.
+4. Verá el documento **PROCESADO** con un sello que empieza con `SIMULADO`, y su **PDF** listo para descargar.
    En modo simulado **no necesita** certificado de firma.
 
 Pruebe también: guardar clientes y servicios, **Emitir de nuevo** desde un documento anterior, crédito fiscal y notas.
